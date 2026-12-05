@@ -1149,19 +1149,6 @@ var Efeitos = (function () {
   var params = PARAMS;
   var CODIGO = noGoogle ? paramLimpo('voto') : 'demo-' + (params.get('eu') || 'vici');
 
-  // marca deste aparelho: sorteada na primeira visita e guardada no navegador. O servidor prende o link à primeira marca que vê.
-  var APARELHO = (function () {
-    var k = 'kod26:aparelho', a = '';
-    try { a = localStorage.getItem(k) || ''; } catch (e) {}
-    if (!/^k[A-Za-z0-9]{18,39}$/.test(a)) {
-      var b = new Uint8Array(18), abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-      (window.crypto || window.msCrypto).getRandomValues(b);
-      a = 'k' + Array.prototype.map.call(b, function (x) { return abc[x % abc.length]; }).join('');
-      try { localStorage.setItem(k, a); } catch (e) {}
-    }
-    if (!noGoogle && params.get('aparelho')) a = 'k' + params.get('aparelho').replace(/[^A-Za-z0-9]/g, '') + 'teste'; // ?aparelho=outro simula outro celular
-    return a;
-  })();
 
   function api(nome) {
     var args = Array.prototype.slice.call(arguments, 1);
@@ -1170,27 +1157,20 @@ var Efeitos = (function () {
   }
   var Demo = { // mesma lógica do servidor, guardada no navegador (só para testar a página sem o Google)
     _k: function (c) { return 'kod26demo:votou:' + c; },
-    _prender: function (c, ap) {
-      var k = 'kod26demo:aparelho:' + c, dono = localStorage.getItem(k);
-      if (!dono) { localStorage.setItem(k, ap); return null; }
-      return dono === ap ? null : { ok: false, erro: 'outro_aparelho' };
-    },
-    obterCedula: function (c, ap) {
+    obterCedula: function (c) {
       return new Promise(function (ok) { setTimeout(function () {
         var eu = c.replace(/^demo-/, '');
         if (params.get('erro') === 'encerrada') return ok({ ok: false, erro: 'encerrada' });
         if (PARTICIPANTES.indexOf(eu) < 0) return ok({ ok: false, erro: 'codigo' });
         if (localStorage.getItem(Demo._k(c))) return ok({ ok: false, erro: 'ja_votou', votante: eu });
-        var e = Demo._prender(c, ap); if (e) return ok(e);
         ok({ ok: true, votante: eu, indicados: PARTICIPANTES.filter(function (x) { return x !== eu; }), categorias: CATEGORIAS });
       }, 500); });
     },
-    enviarVotos: function (c, votos, ap) {
+    enviarVotos: function (c, votos) {
       return new Promise(function (ok) { setTimeout(function () {
         var eu = c.replace(/^demo-/, '');
         if (localStorage.getItem(Demo._k(c))) return ok({ ok: false, erro: 'ja_votou' });
         var v = validarVotos(votos, eu); if (!v.ok) return ok(v);
-        var e = Demo._prender(c, ap); if (e) return ok(e);
         localStorage.setItem(Demo._k(c), '1'); ok({ ok: true });
       }, 900); });
     }
@@ -1229,15 +1209,13 @@ var Efeitos = (function () {
   var ERROS = {
     codigo: ['Link inválido', 'Esse link não abre nenhuma cédula. Peça o seu link pessoal para a organização (e não use o de ninguém).', 'NEGADO'],
     encerrada: ['Votação encerrada', 'As urnas estão fechadas. Agora é só esperar a cerimônia.', 'FECHADO'],
-    outro_aparelho: ['Link preso a outro aparelho', 'Esse link já foi aberto em outro celular ou navegador, e só funciona lá. Abra pelo mesmo aparelho e navegador da primeira vez. Se foi você mesmo que trocou de celular, peça para a organização liberar o link.', 'TRANCADO'],
-    aparelho: ['Aparelho não reconhecido', 'A página não conseguiu identificar este aparelho. Abra o link no navegador normal do celular (fora da aba anônima) e tente de novo.', 'OPS', true],
     rede: ['Deu ruim na conexão', 'Não consegui falar com a urna. Confira a internet e tente de novo.', 'OPS', true]
   };
 
   function iniciar() {
     if (!CODIGO) return erro.apply(null, ERROS.codigo);
     mostrar('t-carregando');
-    api('obterCedula', CODIGO, APARELHO).then(function (r) {
+    api('obterCedula', CODIGO).then(function (r) {
       if (!r || !r.ok) {
         if (r && r.erro === 'ja_votou') { nomesVotante(r.votante || ''); return mostrar('t-javotou'); }
         return erro.apply(null, ERROS[r && r.erro] || ERROS.codigo);
@@ -1326,7 +1304,7 @@ var Efeitos = (function () {
     var v = validarVotos(final, cedula.votante);
     if (!v.ok) { msg.hidden = false; msg.textContent = 'Falta categoria. Volte e confira.'; return; }
     botao.disabled = true; botao.textContent = 'Enviando…'; msg.hidden = true;
-    api('enviarVotos', CODIGO, final, APARELHO).then(function (r) {
+    api('enviarVotos', CODIGO, final).then(function (r) {
       botao.disabled = false; botao.textContent = 'Enviar';
       if (r && r.ok) {
         $('modal').hidden = true;
