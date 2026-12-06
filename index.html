@@ -442,6 +442,34 @@ if (!NO_AR) fetch('/__fotos.json').then(function (r) { return r.json(); }).then(
 }).catch(function () {});
 
 ;
+// KOD AWARDS 2026 · frase de cada categoria (votação e cerimônia)
+var TAGS = {
+  'good-guy': 'Ajuda até quando ninguém pediu.',
+  'espanta': 'Ele chega, elas somem.',
+  'burro': 'Pensou, travou, reiniciou.',
+  'inteligente': 'O cérebro oficial do grupo.',
+  'melhor-games': 'Carrega o time nas costas.',
+  'pior-games': 'É carregado pelo time. E ainda reclama.',
+  'rei-delas': 'Charme nível realeza.',
+  'esquisito': 'Ninguém entende. Nem ele.',
+  'pau-mandado': '“Vou ver com ela e te falo.”',
+  'fala-merda': 'Abre a boca e o grupo se arrepende.',
+  'pior-gosto': 'Filme, música, série: errou em tudo.',
+  'odiado': 'Unanimidade, mas do jeito errado.',
+  'namorade': 'O exemplo que ninguém consegue seguir.',
+  'arrombado': 'Se dá para dar errado, deu com ele.',
+  'cringe': 'Vergonha alheia em alta definição.',
+  'bonito': 'O espelho agradece.',
+  'feio': 'O espelho pede demissão.',
+  'shape': 'Nunca pula o dia de perna.',
+  'amado': 'Todo mundo gosta. Até quem finge que não.',
+  'inimigo-moda': 'Combinou listra com xadrez e foi feliz.',
+  'drip': 'Pinga estilo por onde passa.',
+  'papai': 'Fralda, boleto e responsabilidade.',
+  'clt': 'Bate o ponto até no fim de semana.'
+};
+
+;
 /* KOD AWARDS 2026 · palco das categorias: motion graphics desenhados em canvas.
 
    O painel é dividido em áreas fixas que nunca se cruzam:
@@ -1117,31 +1145,6 @@ var Efeitos = (function () {
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   Array.prototype.forEach.call(document.querySelectorAll('[data-img]'), function (im) { im.src = IMG[im.getAttribute('data-img')]; });
-  var TAGS = {
-    'good-guy': 'Ajuda até quando ninguém pediu.',
-    'espanta': 'Ele chega, elas somem.',
-    'burro': 'Pensou, travou, reiniciou.',
-    'inteligente': 'O cérebro oficial do grupo.',
-    'melhor-games': 'Carrega o time nas costas.',
-    'pior-games': 'É carregado pelo time. E ainda reclama.',
-    'rei-delas': 'Charme nível realeza.',
-    'esquisito': 'Ninguém entende. Nem ele.',
-    'pau-mandado': '“Vou ver com ela e te falo.”',
-    'fala-merda': 'Abre a boca e o grupo se arrepende.',
-    'pior-gosto': 'Filme, música, série: errou em tudo.',
-    'odiado': 'Unanimidade, mas do jeito errado.',
-    'namorade': 'O exemplo que ninguém consegue seguir.',
-    'arrombado': 'Se dá para dar errado, deu com ele.',
-    'cringe': 'Vergonha alheia em alta definição.',
-    'bonito': 'O espelho agradece.',
-    'feio': 'O espelho pede demissão.',
-    'shape': 'Nunca pula o dia de perna.',
-    'amado': 'Todo mundo gosta. Até quem finge que não.',
-    'inimigo-moda': 'Combinou listra com xadrez e foi feliz.',
-    'drip': 'Pinga estilo por onde passa.',
-    'papai': 'Fralda, boleto e responsabilidade.',
-    'clt': 'Bate o ponto até no fim de semana.'
-  };
   var CORES = ['#a3211f', '#2f6f68', '#a5803a', '#6d1315', '#3b3936', '#d8382b', '#7a4a2a', '#4b3a6b'];
 
   // ── servidor: Google Apps Script ou simulação local (?demo)
