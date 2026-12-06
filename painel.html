@@ -226,6 +226,7 @@ function validarVotos(votos, votante) {
 var PARAMS = new URLSearchParams(location.search);
 var NO_AR = !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || PARAMS.get('api') === '1';
 var FOTOS = {};   // chegam junto com a cédula / o painel
+var BONECOS = {}; // caricaturas: chegam junto com o painel (cerimônia)
 
 function paramLimpo(nome) { return String(PARAMS.get(nome) || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40); }
 
@@ -240,6 +241,7 @@ function chamarServidor(nome, args) {
     return r.json();
   }).then(function (v) {
     clearTimeout(t);
+    if (v && v.bonecos) { Object.keys(v.bonecos).forEach(function (k) { BONECOS[k] = v.bonecos[k]; }); delete v.bonecos; }
     if (v && v.fotos) { Object.keys(v.fotos).forEach(function (k) { FOTOS[k] = v.fotos[k]; }); delete v.fotos; }
     return v;
   }, function (e) { clearTimeout(t); throw e; });
@@ -248,6 +250,9 @@ function chamarServidor(nome, args) {
 // modo de teste local: fotos servidas pelo test/servir.mjs
 if (!NO_AR) fetch('/__fotos.json').then(function (r) { return r.json(); }).then(function (f) {
   Object.keys(f).forEach(function (k) { FOTOS[k] = f[k]; });
+}).catch(function () {});
+if (!NO_AR) fetch('/__bonecos.json').then(function (r) { return r.json(); }).then(function (f) {
+  Object.keys(f).forEach(function (k) { BONECOS[k] = f[k]; });
 }).catch(function () {});
 
 ;
